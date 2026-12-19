@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800;900&family=Nunito:wght@700;800;900&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
 <!-- Tailwind CSS -->
-<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- Canvas Confetti cho hiệu ứng pháo hoa chiến thắng -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
@@ -20,15 +19,20 @@
     --font-manga: "Dela Gothic One", "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
     --ink: #1e293b;
   }
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+  }
+  img, svg, video {
+    max-width: 100%;
+    height: auto;
   }
   html, body {
     margin: 0;
     padding: 0;
     width: 100%;
+    height: auto;
     min-height: 100dvh;
     overflow-x: hidden;
     overflow-y: auto;
@@ -39,6 +43,13 @@
       radial-gradient(rgba(148, 163, 184, 0.16) 1.2px, transparent 1.2px),
       linear-gradient(180deg, #fff1f2 0%, #fffbeb 50%, #f0f9ff 100%);
     background-size: 20px 20px, 100% 100%;
+  }
+  /* Mọi flex/grid item co giãn an toàn & chữ dài tự xuống dòng không tràn khung */
+  .flex > *, .grid > *, .cfg-nums-grid > *, .kana-grid > * {
+    min-width: 0;
+  }
+  h1, h2, h3, p, span, label, button {
+    overflow-wrap: anywhere;
   }
 
   /* Khung viền truyện tranh rõ nét, sạch sẽ, dễ nhìn */
@@ -154,25 +165,98 @@
     animation: floatSlow 2.4s ease-in-out infinite;
   }
 
-  /* Khung Canvas luôn giữ chuẩn tỷ lệ 880:400 (11:5), tự động co giãn vừa khít chiều cao màn hình mà không cần cuộn */
+  /* Khung Canvas luôn giữ chuẩn tỷ lệ 880:400 (11:5), co giãn mượt trên mọi chiều rộng & Google Sites iframe */
   .stage-box {
     width: 100%;
-    max-width: min(100%, max(260px, calc((100vh - 285px) * 2.2)));
-    max-width: min(100%, max(260px, calc((100dvh - 285px) * 2.2)));
+    max-width: 100%;
     aspect-ratio: 880 / 400;
     height: auto;
     margin: 0 auto;
   }
   body.is-playing {
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+
+  /* Bố cục Modal Cài đặt responsive: luồng xếp dọc chuẩn, không chồng đè, nút Lưu dính đáy */
+  .cfg-modal-dialog {
+    width: 100%;
+    max-width: 48rem;
+    max-height: 90dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .cfg-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 14px 14px 24px 14px;
+    height: auto;
+  }
+  @media (min-width: 640px) {
+    .cfg-modal-body {
+      padding: 16px 20px 24px 20px;
+    }
+  }
+  .cfg-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: auto;
+  }
+  .cfg-panel.hidden {
+    display: none;
+  }
+  .cfg-nums-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 8px;
+    width: 100%;
+  }
+  @media (max-width: 379px) {
+    .cfg-nums-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 640px) {
+    #nums.cfg-nums-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #knums.cfg-nums-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 768px) {
+    #nums.cfg-nums-grid {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+  .kana-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    grid-auto-rows: auto;
+    gap: 8px;
+    width: 100%;
+  }
+  .cfg-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    background: #1e1b2e;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 14px 12px 14px;
+    display: flex;
     justify-content: center;
   }
 </style>
 </head>
-<body class="w-full min-h-screen min-h-[100dvh] px-2 sm:px-4 py-1.5 sm:py-2 flex flex-col items-center justify-start sm:justify-center">
+<body class="w-full min-h-[100dvh] px-2 sm:px-4 py-2 sm:py-3 flex flex-col items-center justify-start">
 
   <div id="appShell" class="w-full max-w-[920px] mx-auto flex flex-col gap-1.5 sm:gap-2">
     <!-- THANH HEADER GỌN GÀNG, DỄ NHÌN TRÊN MỌI THIẾT BỊ & GOOGLE SITES -->
@@ -489,7 +573,7 @@
         </div>
 
         <!-- Khung hiển thị câu hỏi chữ Hiragana lớn ở giữa -->
-        <div class="flex items-center justify-center gap-2.5 sm:gap-3.5">
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3.5 w-full max-w-full">
           <div id="quizBadgeLeft" class="flex items-center gap-1 bg-[#f0fdf4] border-2 border-[#1e293b] px-2 py-1 rounded-2xl shadow-xs animate-float">
             <span id="vegLeft" class="text-lg sm:text-xl leading-none flex items-center justify-center">🍅</span>
             <svg viewBox="0 0 120 120" class="w-5 h-5 sm:w-6 sm:h-6 shrink-0">
@@ -505,7 +589,7 @@
             </svg>
           </div>
 
-          <div id="big" class="jp-text manga-burst-box min-w-[120px] sm:min-w-[175px] text-2xl sm:text-3xl md:text-4xl font-black tracking-wider text-[#1e293b] px-5 py-1.5 sm:px-7 sm:py-2 rounded-2xl leading-none flex items-center justify-center cursor-pointer select-none" title="Bấm để nghe phát âm">
+          <div id="big" class="jp-text manga-burst-box min-w-[96px] sm:min-w-[175px] max-w-full text-2xl sm:text-3xl md:text-4xl font-black tracking-wider text-[#1e293b] px-5 py-1.5 sm:px-7 sm:py-2 rounded-2xl leading-none flex items-center justify-center cursor-pointer select-none" title="Bấm để nghe phát âm">
             あ
           </div>
 
@@ -567,130 +651,132 @@
 
   <!-- MODAL CÀI ĐẶT NỘI DUNG (4 TAB: HIRAGANA MÀN 1-2 & KATAKANA MÀN 1-2) -->
   <div id="st" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs p-2 sm:p-4 flex items-center justify-center">
-    <div class="w-full max-w-3xl max-h-[92dvh] rounded-2xl sm:rounded-3xl mario-frame bg-[#1e1b2e] text-white p-3.5 sm:p-5 flex flex-col justify-between gap-3 overflow-y-auto">
-      <div class="flex flex-wrap items-center justify-between border-b border-white/20 pb-2.5 gap-2 shrink-0">
+    <div class="cfg-modal-dialog rounded-2xl sm:rounded-3xl mario-frame bg-[#1e1b2e] text-white">
+      <div class="flex flex-wrap items-center justify-between border-b border-white/20 px-3.5 pt-3.5 sm:px-5 sm:pt-4 pb-2.5 gap-2 shrink-0">
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="tabCfg1" class="px-3 py-1.5 rounded-xl font-black text-xs border-2 border-white bg-[#e11d48] text-white">🥕 Hira Màn 1</button>
           <button id="tabCfg2" class="px-3 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">🍅 Hira Màn 2</button>
           <button id="tabCfg3" class="px-3 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">🍰 Kata Màn 1</button>
           <button id="tabCfg4" class="px-3 py-1.5 rounded-xl font-black text-xs border-2 border-white/40 bg-white/10 text-white/80">🛡️ Kata Màn 2</button>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
           <span id="cfgMsg" class="text-xs font-bold text-amber-300"></span>
           <button id="closeCfgX" class="mario-btn bg-rose-500 text-white px-3 py-1 rounded-xl text-xs font-black">✕ Đóng</button>
         </div>
       </div>
 
-      <!-- TAB 1: HIRAGANA MÀN 1 -->
-      <div id="cfgPanel1" class="flex-1 min-h-0 flex flex-col justify-between gap-2.5">
-        <div id="nums" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-xs shrink-0"></div>
-        <div class="flex-1 min-h-0 flex flex-col justify-center">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p class="text-xs font-bold text-pink-200">Chọn các chữ Hiragana muốn ôn ở Màn 1 (tối thiểu 6 chữ):</p>
-            <div class="flex gap-1.5">
-              <button id="all" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
-              <button id="none" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black border border-white/40">Bỏ hết</button>
-              <button id="rst" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1e293b] text-xs font-black border border-white/40">Mặc định</button>
+      <div class="cfg-modal-body">
+        <!-- TAB 1: HIRAGANA MÀN 1 -->
+        <div id="cfgPanel1" class="cfg-panel">
+          <div id="nums" class="cfg-nums-grid text-xs"></div>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-bold text-pink-200 m-0">Chọn các chữ Hiragana muốn ôn ở Màn 1 (tối thiểu 6 chữ):</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="all" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
+                <button id="none" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black border border-white/40">Bỏ hết</button>
+                <button id="rst" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1e293b] text-xs font-black border border-white/40">Mặc định</button>
+              </div>
+            </div>
+            <div id="grid" class="kana-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: HIRAGANA MÀN 2 -->
+        <div id="cfgPanel2" class="cfg-panel hidden">
+          <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
+            <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">🍅 Chọn các nhóm âm tiết muốn ôn tập trong Hiragana Màn 2:</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_daku" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div><div class="text-[11px] text-pink-200">が・ざ・だ・ば・ぱ</div></div>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_yoon" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">2. Âm ghép (ゃ・ゅ・ょ nhỏ)</div><div class="text-[11px] text-pink-200">きゃ・しゃ・ちゃ・にゃ・ひゃ...</div></div>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_choon" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">3. Trường âm (Kéo dài nguyên âm)</div><div class="text-[11px] text-pink-200">おかあさん, せんせい, くうき...</div></div>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_sokuon" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">4. Âm ngắt (っ nhỏ) & Âm mũi (ん)</div><div class="text-[11px] text-pink-200">きって, ざっし, がっこう, しんぶん...</div></div>
+              </label>
             </div>
           </div>
-          <div id="grid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 w-full"></div>
-        </div>
-      </div>
-
-      <!-- TAB 2: HIRAGANA MÀN 2 -->
-      <div id="cfgPanel2" class="hidden flex-1 min-h-0 flex flex-col justify-around gap-3 py-1">
-        <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
-          <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">🍅 Chọn các nhóm âm tiết muốn ôn tập trong Hiragana Màn 2:</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_daku" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div><div class="text-[11px] text-pink-200">が・ざ・だ・ば・ぱ</div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              <span class="font-bold text-pink-100">Đợt 1 (Âm đục/ghép):</span>
+              <input type="number" id="n_m2w1" min="2" max="60" value="15" class="w-16 shrink-0 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
             </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_yoon" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">2. Âm ghép (ゃ・ゅ・ょ nhỏ)</div><div class="text-[11px] text-pink-200">きゃ・しゃ・ちゃ・にゃ・ひゃ...</div></div>
+            <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              <span class="font-bold text-pink-100">Đợt 2 (Trường âm/っ/ん):</span>
+              <input type="number" id="n_m2w2" min="2" max="60" value="15" class="w-16 shrink-0 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
             </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_choon" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">3. Trường âm (Kéo dài nguyên âm)</div><div class="text-[11px] text-pink-200">おかあさん, せんせい, くうき...</div></div>
-            </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_sokuon" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">4. Âm ngắt (っ nhỏ) & Âm mũi (ん)</div><div class="text-[11px] text-pink-200">きって, ざっし, がっこう, しんぶん...</div></div>
+            <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn từ):</span>
+              <input type="number" id="n_m2w3" min="2" max="60" value="15" class="w-16 shrink-0 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
             </label>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 1 (Âm đục/ghép):</span>
-            <input type="number" id="n_m2w1" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 2 (Trường âm/っ/ん):</span>
-            <input type="number" id="n_m2w2" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn từ):</span>
-            <input type="number" id="n_m2w3" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-        </div>
-      </div>
 
-      <!-- TAB 3: KATAKANA MÀN 1 -->
-      <div id="cfgPanel3" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-2.5">
-        <div id="knums" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs shrink-0"></div>
-        <div class="flex-1 min-h-0 flex flex-col justify-center">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <p class="text-xs font-bold text-pink-200">Chọn các chữ Katakana muốn ôn ở Katakana Màn 1 (tối thiểu 6 chữ):</p>
-            <div class="flex gap-1.5">
-              <button id="kall" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
-              <button id="knone" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black border border-white/40">Bỏ hết</button>
+        <!-- TAB 3: KATAKANA MÀN 1 -->
+        <div id="cfgPanel3" class="cfg-panel hidden">
+          <div id="knums" class="cfg-nums-grid text-xs"></div>
+          <div class="flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-bold text-pink-200 m-0">Chọn các chữ Katakana muốn ôn ở Katakana Màn 1 (tối thiểu 6 chữ):</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="kall" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black border border-white/40">Chọn hết (46)</button>
+                <button id="knone" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-black border border-white/40">Bỏ hết</button>
+              </div>
+            </div>
+            <div id="kgrid" class="kana-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: KATAKANA MÀN 2 -->
+        <div id="cfgPanel4" class="cfg-panel hidden">
+          <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
+            <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">🍰 Chọn các nhóm âm tiết muốn ôn tập trong Katakana Màn 2:</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_kdaku" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div><div class="text-[11px] text-pink-200">ガ・ザ・ダ・バ・パ (パン, ピザ, バナナ...)</div></div>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_kyoon" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">2. Âm ghép (ャ・ュ・ョ nhỏ)</div><div class="text-[11px] text-pink-200">キャ・シャ・チャ・ジャ・ヒャ・ピャ (チョコ, ジャム...)</div></div>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_kchoon" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">3. Trường âm Katakana (ー)</div><div class="text-[11px] text-pink-200">ケーキ, コーヒー, ラーメン, ジュース, カレー...</div></div>
+              </label>
+              <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
+                <input type="checkbox" id="chk_ksokuon" class="w-4 h-4 shrink-0 accent-pink-500" checked>
+                <div class="min-w-0"><div class="font-black text-white">4. Âm ngắt (ッ nhỏ) & Chữ ン</div><div class="text-[11px] text-pink-200">クッキー, コップ, サンドイッチ, パンダ, プリン...</div></div>
+              </label>
             </div>
           </div>
-          <div id="kgrid" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 w-full"></div>
-        </div>
-      </div>
-
-      <!-- TAB 4: KATAKANA MÀN 2 -->
-      <div id="cfgPanel4" class="hidden flex-1 min-h-0 flex flex-col justify-around gap-3 py-1">
-        <div class="bg-white/10 border border-white/20 rounded-2xl p-3.5">
-          <h3 class="text-xs sm:text-sm font-black text-yellow-300 mb-2.5">🍰 Chọn các nhóm âm tiết muốn ôn tập trong Katakana Màn 2:</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_kdaku" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">1. Âm đục & Bán đục (゛ / ゜)</div><div class="text-[11px] text-pink-200">ガ・ザ・ダ・バ・パ (パン, ピザ, バナナ...)</div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              <span class="font-bold text-pink-100">Đợt 1 (Âm đục/ghép):</span>
+              <input type="number" id="n_k2w1" min="2" max="60" value="15" class="w-16 shrink-0 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
             </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_kyoon" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">2. Âm ghép (ャ・ュ・ョ nhỏ)</div><div class="text-[11px] text-pink-200">キャ・シャ・チャ・ジャ・ヒャ・ピャ (チョコ, ジャム...)</div></div>
+            <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              <span class="font-bold text-pink-100">Đợt 2 (ー・ッ・ン):</span>
+              <input type="number" id="n_k2w2" min="2" max="60" value="15" class="w-16 shrink-0 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
             </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_kchoon" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">3. Trường âm Katakana (ー)</div><div class="text-[11px] text-pink-200">ケーキ, コーヒー, ラーメン, ジュース, カレー...</div></div>
-            </label>
-            <label class="flex items-center gap-2.5 bg-white/10 p-2.5 rounded-xl border border-white/20 cursor-pointer hover:bg-white/15">
-              <input type="checkbox" id="chk_ksokuon" class="w-4 h-4 accent-pink-500" checked>
-              <div><div class="font-black text-white">4. Âm ngắt (ッ nhỏ) & Chữ ン</div><div class="text-[11px] text-pink-200">クッキー, コップ, サンドイッチ, パンダ, プリン...</div></div>
+            <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn từ):</span>
+              <input type="number" id="n_k2w3" min="2" max="60" value="15" class="w-16 shrink-0 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
             </label>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 1 (Âm đục/ghép):</span>
-            <input type="number" id="n_k2w1" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 2 (ー・ッ・ン):</span>
-            <input type="number" id="n_k2w2" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-          <label class="bg-white/10 border border-white/20 rounded-xl px-3 py-2.5 flex items-center justify-between">
-            <span class="font-bold text-pink-100">Đợt 3 (Nghe chọn từ):</span>
-            <input type="number" id="n_k2w3" min="2" max="60" value="15" class="w-16 bg-white text-[#1e293b] font-black text-center rounded-lg py-1 border border-[#1e293b]">
-          </label>
-        </div>
       </div>
 
-      <div class="flex justify-center pt-1 shrink-0">
+      <div class="cfg-sticky-footer">
         <button id="save" class="mario-btn bg-gradient-to-b from-[#22c55e] to-[#16a34a] text-white font-black text-xs sm:text-sm px-6 py-2.5 rounded-xl w-full sm:w-auto">
           💾 Lưu cài đặt & Quay lại
         </button>
@@ -1118,19 +1204,9 @@ function syncStageSizeAndHiDPI() {
     cv.height = targetCanvasH;
   }
 
-  const stageWrap = $('stageWrap');
   const stageBox = $('stageBox');
-  if (stageWrap && stageBox && !stageWrap.classList.contains('hidden')) {
-    const vh = window.innerHeight || document.documentElement.clientHeight || 720;
-    const hdrEl = $('topHdr');
-    const pEl = $('p');
-    const hdrH = hdrEl ? hdrEl.offsetHeight : 54;
-    const pH = (pEl && !pEl.classList.contains('hidden')) ? pEl.offsetHeight : 185;
-    // Dành khoảng đệm cho padding của body và gap giữa 3 khối (header, canvas, quiz)
-    const chromeH = hdrH + pH + 38;
-    const availH = Math.max(135, vh - chromeH);
-    const maxWFromHeight = Math.floor(availH * (LOGICAL_W / LOGICAL_H));
-    stageBox.style.maxWidth = Math.min(920, maxWFromHeight) + 'px';
+  if (stageBox) {
+    stageBox.style.maxWidth = '';
   }
 }
 
@@ -5828,17 +5904,20 @@ function drawStage1NearMarketDecor(ctx, x, gy, isFirstInPart3) {
   });
 
   if (isFirstInPart3) {
+    const label = '🏮 もうすぐ市場 (Gần đến chợ)';
+    ctx.font = '900 9.5px ' + FF;
+    const textW = ctx.measureText(label).width;
+    const boxW = Math.max(148, Math.min(186, textW + 22));
     ctx.fillStyle = '#dc2626';
     ctx.strokeStyle = '#1e1410';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(-62, -114, 124, 22, 5);
+    ctx.roundRect(-boxW / 2, -115, boxW, 23, 6);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fef08a';
-    ctx.font = '900 10.5px ' + FF;
     ctx.textAlign = 'center';
-    ctx.fillText('🏮 もうすぐ市場 (Gần đến chợ)', 0, -100);
+    ctx.fillText(label, 0, -100, boxW - 14);
   }
 
   ctx.restore();
